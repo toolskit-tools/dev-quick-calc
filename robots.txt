@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toolskit-tools.github.io/dev-quick-calc/sitemap.xml

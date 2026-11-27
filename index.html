@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dev Quick Calc — Free Offline Developer Calculators (Timestamp, Chmod, CIDR, Cron)</title>
+  <meta name="description" content="Zero-tracking, client-side developer calculators for Unix timestamps, Linux chmod permissions, IPv4 CIDR subnets, and 5-field cron expressions." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://toolskit-tools.github.io/dev-quick-calc/" />
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+    header { margin-bottom:24px; border-bottom:1px solid var(--line); padding-bottom:16px; }
+    h1 { margin:0 0 6px; font-size:1.65rem; }
+    .sub { color:var(--muted); margin:0; font-size:0.95rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0; }
+    .card h2 { margin:0 0 10px; font-size:1.1rem; color:var(--accent); }
+    label { display:block; font-size:0.85rem; color:var(--muted); margin-bottom:4px; }
+    input[type="text"] { width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--line); background:#0b1220; color:var(--text); font-family:ui-monospace,monospace; font-size:0.9rem; }
+    .out { margin-top:10px; padding:10px; border-radius:6px; background:#0b1220; font-family:ui-monospace,monospace; font-size:0.82rem; white-space:pre-wrap; word-break:break-word; overflow-x:auto; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    button { background:#0b1220; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 9px; cursor:pointer; font-size:0.8rem; }
+    button:hover { border-color:var(--accent); }
+    .chmod-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0; font-size:0.82rem; }
+    .chmod-col { background:#0b1220; padding:8px; border-radius:6px; min-width:0; }
+    .chmod-col label { display:flex; align-items:center; gap:5px; color:var(--text); margin:4px 0; font-size:0.8rem; }
+    .guide { margin-top:24px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
+    .guide h2 { margin:0 0 10px; font-size:1.15rem; color:var(--accent); }
+    .guide p, .guide li { color:#cbd5e1; font-size:0.92rem; }
+    .guide ul { padding-left:18px; margin:8px 0 0; }
+    footer { margin-top:28px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:0.88rem; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Dev Quick Calc</h1>
+      <p class="sub">100% client-side, zero-tracking developer calculators for Unix timestamps, Linux chmod permissions, IPv4 CIDR subnets, and 5-field cron schedules.</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Unix Timestamp Converter</h2>
+        <label for="ts-in">Epoch seconds, milliseconds, or ISO date</label>
+        <input id="ts-in" type="text" value="1700000000" />
+        <div class="chips">
+          <button type="button" id="ts-now">Use Current Time</button>
+        </div>
+        <div class="out" id="ts-out">Detected: seconds
+Seconds:  1700000000
+Millis:   1700000000000
+UTC ISO:  2023-11-14T22:13:20.000Z</div>
+      </section>
+
+      <section class="card">
+        <h2>Linux Chmod Calculator</h2>
+        <label for="cm-in">3-digit octal mode (e.g. 755, 644, 600)</label>
+        <input id="cm-in" type="text" value="755" />
+        <div class="chmod-grid" id="cm-grid"></div>
+        <div class="out" id="cm-out">Octal:    755
+Symbolic: rwxr-xr-x
+Command:  chmod 755 &lt;file&gt;</div>
+      </section>
+
+      <section class="card">
+        <h2>IPv4 CIDR Subnet Calculator</h2>
+        <label for="ip-in">IPv4 / Prefix (e.g. 192.168.1.42/24)</label>
+        <input id="ip-in" type="text" value="192.168.1.42/24" />
+        <div class="chips">
+          <button type="button" data-cidr="10.0.0.1/16">10.0.0.1/16</button>
+          <button type="button" data-cidr="172.16.4.12/28">172.16.4.12/28</button>
+          <button type="button" data-cidr="192.168.1.42/24">192.168.1.42/24</button>
+        </div>
+        <div class="out" id="ip-out">CIDR:       192.168.1.0/24
+Netmask:    255.255.255.0
+Wildcard:   0.0.0.255
+Network:    192.168.1.0
+Broadcast:  192.168.1.255
+Host Range: 192.168.1.1 - 192.168.1.254
+Usable IPs: 254 / 256</div>
+      </section>
+
+      <section class="card">
+        <h2>5-Field Cron Explainer</h2>
+        <label for="cr-in">Cron expression (min hour dom month dow)</label>
+        <input id="cr-in" type="text" value="*/15 9-17 * * 1-5" />
+        <div class="chips">
+          <button type="button" data-cron="0 0 * * *">Daily 00:00</button>
+          <button type="button" data-cron="*/5 * * * *">Every 5m</button>
+          <button type="button" data-cron="0 3 * * 0">Sun 03:00</button>
+        </div>
+        <div class="out" id="cr-out">Minute        [*/15] -> Every 15 minute(s)
+Hour          [9-17] -> From hour 9 through 17
+Day of Month  [*] -> Every day of month
+Month         [*] -> Every month
+Day of Week   [1-5] -> From day of week 1 through 5</div>
+      </section>
+    </main>
+
+    <section class="guide">
+      <h2>Extended Online Utilities &amp; Companion References</h2>
+      <p>All four calculators above run locally in your browser with zero external requests. For a broader suite of 260+ free browser utilities—including JSON/JWT debugging, regex testing, YAML/CSV conversion, and client-side PDF tools—explore <a href="https://toolskit.cc">ToolsKit.cc</a>:</p>
+      <ul>
+        <li><a href="https://toolskit.cc/tools/timestamp">Unix Timestamp Converter</a> — multi-timezone date parsing and batch epoch conversion</li>
+        <li><a href="https://toolskit.cc/tools/chmod-calculator">Linux Chmod Calculator</a> — interactive octal/symbolic permissions with special bits reference</li>
+        <li><a href="https://toolskit.cc/tools/ipv4-calculator">IPv4 CIDR Subnet Calculator</a> — subnet splitting, binary masks, and address classes</li>
+        <li><a href="https://toolskit.cc/tools/crontab-generator">Crontab Generator &amp; Schedule Tester</a> — upcoming run previews and preset schedules</li>
+        <li><a href="https://toolskit.cc/tools/json-formatter">JSON Formatter &amp; Validator</a> — fast syntax highlighting, minifying, and tree inspection</li>
+      </ul>
+    </section>
+
+    <footer>
+      MIT-licensed open-source static companion tool. Self-hosted Docker container image also available on
+      <a href="https://hub.docker.com/r/tetang1230/dev-quick-calc">Docker Hub</a>.
+    </footer>
+  </div>
+
+  <script type="module">
+    import { parseChmodOctal, buildChmodFromBits, calculateIpv4Cidr, convertTimestamp, explainCron } from './calc-core.mjs'
+
+    const tsIn = document.getElementById('ts-in')
+    const tsOut = document.getElementById('ts-out')
+    function renderTs() {
+      const r = convertTimestamp(tsIn.value)
+      tsOut.textContent = r
+        ? `Detected: ${r.detectedUnit}\nSeconds:  ${r.seconds}\nMillis:   ${r.milliseconds}\nUTC ISO:  ${r.isoUtc}`
+        : 'Invalid timestamp or date string.'
+    }
+    tsIn.addEventListener('input', renderTs)
+    document.getElementById('ts-now').addEventListener('click', () => {
+      tsIn.value = String(Math.floor(Date.now() / 1000))
+      renderTs()
+    })
+    renderTs()
+
+    const cmIn = document.getElementById('cm-in')
+    const cmGrid = document.getElementById('cm-grid')
+    const cmOut = document.getElementById('cm-out')
+    const roles = ['owner', 'group', 'public']
+    const perms = [['r', 'Read (4)'], ['w', 'Write (2)'], ['x', 'Exec (1)']]
+    cmGrid.innerHTML = roles.map(role => `
+      <div class="chmod-col">
+        <strong>${role[0].toUpperCase() + role.slice(1)}</strong>
+        ${perms.map(([k, lbl]) => `<label><input type="checkbox" data-role="${role}" data-perm="${k}" /> ${lbl}</label>`).join('')}
+      </div>
+    `).join('')
+    function syncCheckboxes(bits) {
+      for (const cb of cmGrid.querySelectorAll('input[type="checkbox"]')) {
+        cb.checked = Boolean(bits[cb.dataset.role][cb.dataset.perm])
+      }
+    }
+    function renderCmFromInput() {
+      const r = parseChmodOctal(cmIn.value)
+      if (!r) { cmOut.textContent = 'Enter 3 octal digits (0-7), e.g. 755.'; return }
+      syncCheckboxes(r.bits)
+      cmOut.textContent = `Octal:    ${r.octal}\nSymbolic: ${r.symbolic}\nCommand:  ${r.command}`
+    }
+    cmIn.addEventListener('input', renderCmFromInput)
+    cmGrid.addEventListener('change', () => {
+      const bits = { owner: {}, group: {}, public: {} }
+      for (const cb of cmGrid.querySelectorAll('input[type="checkbox"]')) {
+        bits[cb.dataset.role][cb.dataset.perm] = cb.checked
+      }
+      const r = buildChmodFromBits(bits)
+      cmIn.value = r.octal
+      cmOut.textContent = `Octal:    ${r.octal}\nSymbolic: ${r.symbolic}\nCommand:  ${r.command}`
+    })
+    renderCmFromInput()
+
+    const ipIn = document.getElementById('ip-in')
+    const ipOut = document.getElementById('ip-out')
+    function renderIp() {
+      const r = calculateIpv4Cidr(ipIn.value)
+      ipOut.textContent = r
+        ? `CIDR:       ${r.cidr}\nNetmask:    ${r.netmask}\nWildcard:   ${r.wildcard}\nNetwork:    ${r.network}\nBroadcast:  ${r.broadcast}\nHost Range: ${r.firstHost} - ${r.lastHost}\nUsable IPs: ${r.usableHosts.toLocaleString()} / ${r.totalAddresses.toLocaleString()}`
+        : 'Invalid IPv4 CIDR (example: 192.168.1.42/24).'
+    }
+    ipIn.addEventListener('input', renderIp)
+    document.querySelectorAll('[data-cidr]').forEach(btn => btn.addEventListener('click', () => { ipIn.value = btn.dataset.cidr; renderIp() }))
+    renderIp()
+
+    const crIn = document.getElementById('cr-in')
+    const crOut = document.getElementById('cr-out')
+    function renderCr() {
+      const r = explainCron(crIn.value)
+      crOut.textContent = r
+        ? r.fields.map(f => `${f.field.padEnd(13)} [${f.token}] -> ${f.description}`).join('\n')
+        : 'Enter a valid 5-field cron expression (e.g. */15 9-17 * * 1-5).'
+    }
+    crIn.addEventListener('input', renderCr)
+    document.querySelectorAll('[data-cron]').forEach(btn => btn.addEventListener('click', () => { crIn.value = btn.dataset.cron; renderCr() }))
+    renderCr()
+  </script>
+</body>
+</html>
